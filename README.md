@@ -1,23 +1,27 @@
 # Painel de contas do mês
 
-Aplicativo para organizar os gastos mensais: incluir despesas e rendas, marcar como pago, parcelar, acompanhar o ano e definir limites por categoria. Visual retrô anos 70 em rosa.
+Aplicativo pessoal para organizar os gastos mensais: incluir despesas e rendas, marcar como pago, parcelar, acompanhar o ano e definir limites por categoria. Visual retrô anos 70 em rosa.
 
-## Como abrir
+## Como funciona
 
-Não precisa instalar nada. Baixe os arquivos e abra o `index.html` no navegador, ou publique em qualquer hospedagem de site estático, como o GitHub Pages.
+- `publico/index.html`: telas, estilo e regras do aplicativo
+- `publico/armazenamento.js`: senha, criptografia e conversa com o servidor
+- `servidor.js`: servidor em Node, sem dependências, que guarda um único cofre criptografado em `/data`
 
-## Senha e dados
+A senha gera, no navegador (PBKDF2 e HKDF), uma chave para os dados (AES-GCM) e uma prova de acesso. Só a prova e os dados criptografados chegam ao servidor. Quem administra o servidor não consegue ler as contas, e a senha **não pode ser recuperada**.
 
-Na primeira visita, cada pessoa cria a própria senha. As contas ficam só naquele navegador (localStorage), criptografadas com essa senha (PBKDF2 e AES-GCM). Nada vai para o GitHub.
+## Publicar
 
-- A senha não fica salva e **não pode ser recuperada**. Quem esquece precisa apagar os dados do navegador e começar de novo ou restaurar um backup.
-- O painel bloqueia sozinho após 10 minutos sem uso.
-- A criptografia exige `https`.
-- **Baixar backup** gera um arquivo protegido pela senha atual. **Restaurar backup** carrega esse arquivo em outro navegador e substitui o que estiver lá.
+Use o `Dockerfile`, com um volume em `/data` e a porta 3000 atrás de um proxy com HTTPS. Rode só uma réplica.
 
-Limpar os dados do navegador apaga as contas. Não envie backups para este repositório.
+| Variável | Para que serve |
+|---|---|
+| `CODIGO_ATIVACAO` | Pedido uma única vez, para criar a conta. Sem ele, ninguém consegue criar |
 
-## Arquivos
+## Cópias de segurança
 
-- `index.html`: telas, estilo e regras do aplicativo
-- `armazenamento.js`: senha, gravação criptografada no navegador e backup
+O servidor guarda em `/data/copias` uma cópia por dia com mudanças, dos últimos 30 dias. Elas ficam no mesmo disco: baixe um backup pelo painel de vez em quando.
+
+## Recomeçar do zero
+
+Quem esqueceu a senha precisa apagar `/data/cofre.json`, reiniciar o serviço, criar outra conta com o código de ativação e restaurar um backup.
