@@ -10,6 +10,10 @@ Aplicativo pessoal para organizar os gastos mensais: incluir despesas e rendas, 
 
 A senha gera, no navegador (PBKDF2 e HKDF), uma chave para os dados (AES-GCM) e uma prova de acesso. Só a prova e os dados criptografados chegam ao servidor. Quem administra o servidor não consegue ler as contas, e a senha **não pode ser recuperada**.
 
+## No iPhone
+
+O painel é um aplicativo instalável: no Safari, Compartilhar > Adicionar à Tela de Início. `app.webmanifest` e os ícones definem a aparência; `sw.js` só mostra um aviso quando não há internet.
+
 ## Publicar
 
 Use o `Dockerfile`, com um volume em `/data` e a porta 3000 atrás de um proxy com HTTPS. Rode só uma réplica.

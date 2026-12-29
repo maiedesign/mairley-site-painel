@@ -82,7 +82,7 @@
   // ---------- Tela de senha ----------
   const est = document.createElement('style');
   est.textContent = `.travado body>:not(#cofre){display:none!important}
-#cofre{position:fixed;inset:0;z-index:9;background:var(--band);display:grid;place-items:center;overflow:auto;padding:24px 16px}
+#cofre{position:fixed;inset:0;z-index:9;background:var(--band);display:grid;place-items:center;overflow:auto;padding:max(24px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom))}
 #cofre>svg{position:fixed;right:0;top:0;width:min(46vw,320px)}#cofre form{position:relative;width:min(420px,100%);background:var(--cre);border:3px solid var(--ink);border-radius:18px;box-shadow:7px 7px 0 var(--ink);padding:26px 22px}
 #cofre h1{font-size:32px;color:var(--blue)}#cofre .liso{min-height:44px;text-decoration:underline;text-underline-offset:3px;font-size:14px}#cofre .pri{min-height:50px}#cofre [disabled]{opacity:.6}`;
   document.head.append(est);
@@ -200,9 +200,18 @@
       const contas = colecao(BASE).docs.map(x => ({ ...x.data(), id: x.id }));
       if (!contas.length && !dados[CONFIG]) return alert('Ainda não há nada para salvar.');
       const cofre = await fechar({ contas, config: dados[CONFIG] || { cats: [], saldo: {} } }, chave, sal);
-      const a = document.createElement('a'), h = new Date();
-      a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'painel-contas', versao: 3, cofre })], { type: 'application/json' }));
-      a.download = `backup-contas-${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}-${String(h.getDate()).padStart(2, '0')}.json`;
+      const h = new Date(), nome = `backup-contas-${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}-${String(h.getDate()).padStart(2, '0')}.json`;
+      const texto = JSON.stringify({ app: 'painel-contas', versao: 3, cofre });
+      // No app instalado no iPhone não há pasta de downloads: abre o menu para salvar em Arquivos
+      if (navigator.standalone) {
+        const arq = new File([texto], nome, { type: 'application/json' });
+        if (navigator.canShare?.({ files: [arq] })) {
+          try { await navigator.share({ files: [arq] }); return; } catch (e) { if (e.name === 'AbortError') return; }
+        }
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([texto], { type: 'application/json' }));
+      a.download = nome;
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     };
@@ -226,6 +235,7 @@
       try { await mudar(d => { for (const k in d) delete d[k]; for (const x of c.contas) d[BASE + '/' + x.id] = x; if (c.config.cats.length) d[CONFIG] = c.config; }); alert('Backup restaurado.'); } catch { alert('Não consegui salvar o backup.'); }
     };
   }
+  navigator.serviceWorker?.register('/sw.js').catch(() => {});
   rodape();
   entrar();
 })();

@@ -2,7 +2,12 @@
 <html lang="pt-BR"><head><meta charset="utf-8">
 <title>Minhas contas do mês</title>
 <meta name="claude:search" content="Aplicativo pessoal de controle de gastos mensais, em português. A pessoa inclui despesas e rendas, marca como pago ou recebido, cadastra compras parceladas e contas fixas, define limites por categoria e vê o resumo do ano. Visual retrô anos 70 em rosa, com ondas listradas, total a pagar no topo e lista de contas por dia. Também chamado de orçamento mensal, controle financeiro ou gerenciador de contas.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ff94b9">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Contas"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="/app.webmanifest"><link rel="apple-touch-icon" href="/icone-180.png"><link rel="icon" type="image/png" href="/icone-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Shrikhand&display=swap">
 <style>
 :root{color-scheme:light;--bg:#fff0f3;--ink:#4a0f2e;--mut:#7c4059;--line:#efb9cb;--soft:#ffdce6;--blue:#c4175c;--band:#ff94b9;--red:#a62a00;--on:#fff6ee;--lar:#f2762e;--mos:#ffc145;--cre:#fff6e6}
@@ -31,7 +36,7 @@ nav a{flex:none;color:var(--ink);text-decoration:none;padding:10px 12px;border-r
 @media(max-width:900px){.fig{grid-template-columns:1fr 1fr 1fr}.fig .big{grid-column:1/-1}}@media(max-width:620px){.fig{gap:14px 10px}.fig b{font-size:15px}.fig p{font-size:13px}.sw{position:relative;margin-right:-10px}.sw h1{font-size:23px;white-space:nowrap;flex:1;text-align:center}.sw #hoje{position:absolute;right:10px;top:calc(100% + 22px)}}@media(min-width:621px) and (max-width:900px){.sw h1{font-size:36px}}
 </style>
 <header><svg class="sol" viewBox="0 0 200 200" aria-hidden="true"><g><circle cx="200" cy="0" r="190" fill="#c4175c"/><circle cx="200" cy="0" r="158" fill="#f2762e"/><circle cx="200" cy="0" r="126" fill="#ffc145"/><circle cx="200" cy="0" r="94" fill="#fff6e6"/><circle cx="200" cy="0" r="62" fill="#4a0f2e"/></g></svg><div class="w">
-<nav aria-label="Seções"><a href="#mes">Mês</a><a href="#ano">Ano</a><a href="#parcelas">Parcelas e fixos</a><a href="#orcamento">Orçamento</a></nav>
+<nav aria-label="Seções"><a href="#mes"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>Mês</a><a href="#ano"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg>Ano</a><a href="#parcelas"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a8 8 0 0 1 15-1M20 15a8 8 0 0 1-15 1M19 3v5h-5M5 21v-5h5"/></svg><span>Parcelas<span class="lg"> e fixos</span></span></a><a href="#orcamento"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9h-9zM16 3.5A9 9 0 0 1 20.500 8H16z"/></svg>Orçamento</a></nav>
 <div class="sw"><button id="ant" aria-label="Anterior">‹</button><h1 id="tit">Contas do mês</h1><button id="prox" aria-label="Próximo">›</button><button id="hoje" aria-label="Ir para o mês atual">Hoje</button></div>
 <div class="fig" id="fig"></div><div class="bar" id="barra"><i id="prog" style="width:0"></i></div>
 </div><svg class="onda" viewBox="0 0 1440 110" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34C200 0 330 4 520 34S860 64 1040 34S1340 8 1440 28V130H0Z" fill="#c4175c"/><path d="M0 50C200 16 330 20 520 50S860 80 1040 50S1340 24 1440 44V130H0Z" fill="#f2762e"/><path d="M0 66C200 32 330 36 520 66S860 96 1040 66S1340 40 1440 60V130H0Z" fill="#ffc145"/><path d="M0 82C200 48 330 52 520 82S860 112 1040 82S1340 56 1440 76V130H0Z" fill="#fff0f3"/></svg></header>
@@ -64,7 +69,7 @@ details{margin-top:28px}summary{cursor:pointer;min-height:44px;display:flex;alig
 <div class="tools" id="tools"><input id="busca" type="search" placeholder="Buscar conta" aria-label="Buscar conta" autocomplete="off"><div class="chips" id="chips"></div></div>
 <div id="vista"><p class="vazio">Carregando suas contas…</p></div>
 </main>
-<button class="pri" id="add" disabled>+ Adicionar</button>
+<button class="pri" id="add" aria-label="Adicionar" disabled>+<span class="lg"> Adicionar</span></button>
 <style>
 dialog{border:3px solid var(--ink);border-radius:16px;background:var(--bg);color:var(--ink);width:min(520px,calc(100vw - 20px));max-height:calc(100dvh - 20px);padding:0;overflow:auto}dialog::backdrop{background:#4a0f2eb0}
 form{padding:20px;display:grid;gap:16px}form label,fieldset{display:grid;gap:6px;font-size:14px;font-weight:500;border:0;padding:0;margin:0}legend{padding:0;margin-bottom:6px;font-size:14px;font-weight:500}
@@ -75,6 +80,22 @@ form input:not([type=checkbox],[type=radio]),form select{height:46px;font-size:1
 .cb{display:flex!important;align-items:center;gap:10px!important;min-height:44px;font-size:15px!important}.cb input{width:22px;height:22px;accent-color:var(--blue);flex:none}
 .act{display:flex;flex-wrap:wrap;gap:8px;position:sticky;bottom:0;background:var(--bg);padding:12px 0 4px}.act .pri{flex:1}
 #toast{position:fixed;left:50%;translate:-50% 0;bottom:90px;background:var(--ink);color:var(--bg);border-radius:10px;padding:6px 8px 6px 18px;display:flex;gap:10px;align-items:center;z-index:3;width:max-content;max-width:calc(100vw - 32px)}#toast button{font-weight:600;text-decoration:underline;padding:0 10px}
+</style>
+<style>
+/* Celular e app instalado: abas embaixo, ao alcance do polegar, e respeito ao recorte e à barra do iPhone */
+.ic{display:none}
+html{-webkit-text-size-adjust:100%;touch-action:manipulation}body{-webkit-tap-highlight-color:transparent}
+.w{padding-inline:max(16px,4vw,env(safe-area-inset-left),env(safe-area-inset-right))}
+header{padding-top:env(safe-area-inset-top)}
+@media(max-width:620px){
+:root{--aba:calc(64px + env(safe-area-inset-bottom))}
+nav{position:fixed;inset:auto 0 0;z-index:2;margin:0;padding:6px 8px calc(6px + env(safe-area-inset-bottom));gap:2px;background:var(--cre);border-top:3px solid var(--ink)}
+nav a{flex:1 1 0;display:grid;justify-items:center;gap:1px;padding:5px 2px 4px;font-size:12px;line-height:1.3;min-height:49px}
+.ic{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.lg{display:none}
+.sw{padding-top:6px}#add{bottom:calc(var(--aba) + 14px);width:60px;height:60px;padding:0;border-radius:50%;font-size:30px;line-height:1}#toast{bottom:calc(var(--aba) + 82px)}
+footer.w{padding-bottom:calc(var(--aba) + 90px)!important}.ord select,.chips button{font-size:16px}
+}
+@media(display-mode:standalone){header,nav,.sw,.chips,.pri,.sec{-webkit-user-select:none;user-select:none}}
 </style>
 <dialog id="dlg" aria-labelledby="ftit"><form id="f" novalidate autocomplete="off">
 <h2 id="ftit">Nova conta</h2>

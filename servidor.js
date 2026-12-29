@@ -43,12 +43,12 @@ const cofreOk = c => c && c.v === 2 && b64(c.sal, 64) && b64(c.iv, 32) && b64(c.
 const limpo = c => ({ v: 2, sal: c.sal, iv: c.iv, dados: c.dados });
 
 // ---------- Páginas ----------
-const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8' };
+const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.webmanifest': 'application/manifest+json; charset=utf-8', '.png': 'image/png' };
 const paginas = Object.fromEntries(fs.readdirSync(PUBLICO).filter(f => TIPOS[path.extname(f)]).map(f => ['/' + f, { corpo: fs.readFileSync(path.join(PUBLICO, f)), tipo: TIPOS[path.extname(f)] }]));
 paginas['/'] = paginas['/index.html'];
 const embutidos = [...paginas['/'].corpo.toString().matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`).join(' ');
 const CABECALHOS = {
-  'Content-Security-Policy': `default-src 'none'; script-src 'self' ${embutidos}; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'`,
+  'Content-Security-Policy': `default-src 'none'; script-src 'self' ${embutidos}; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'`,
   'Strict-Transport-Security': 'max-age=31536000', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'no-store',
 };
 
