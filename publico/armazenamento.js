@@ -3,7 +3,7 @@
 // Dentro do Claude, window.claude já existe e este arquivo não faz nada.
 (() => {
   if (window.claude) return;
-  const BASE = 'data/users/local', CONFIG = BASE + '/lists/config/main', VOLTAS = 600000, MINIMO = 10, INATIVO = 10 * 60 * 1000;
+  const BASE = 'data/users/local', CONFIG = BASE + '/lists/config/main', VOLTAS = 600000, MINIMO = 10;
   let chave = null, prova = null, sal = null, versao = 0, dados = {}, fila = Promise.resolve(), liberar;
   const aberto = new Promise(r => { liberar = r; });
   const ouvintes = [];
@@ -156,11 +156,6 @@
       });
     }
     liberar();
-    let t; const conta = () => { clearTimeout(t); t = setTimeout(bloquear, INATIVO); };
-    for (const ev of ['pointerdown', 'keydown', 'scroll']) addEventListener(ev, conta, { passive: true, capture: true });
-    // No celular o relógio para em segundo plano: confere também na volta
-    let saiu = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) saiu = Date.now(); else if (saiu && Date.now() - saiu > INATIVO) bloquear(); });
-    conta();
   }
   const bloquear = () => fila.then(() => pedir('POST', 'sair', {}, false)).catch(() => {}).then(() => location.reload());
 
@@ -171,7 +166,7 @@
     const r = document.createElement('footer');
     r.className = 'w';
     r.style.cssText = 'display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-bottom:110px';
-    r.innerHTML = '<p class="mut" style="flex:1 1 100%">Suas contas são criptografadas com a sua senha antes de ir para o servidor. O painel bloqueia sozinho após 10 minutos sem uso.</p>' +
+    r.innerHTML = '<p class="mut" style="flex:1 1 100%">Suas contas são criptografadas com a sua senha antes de ir para o servidor. Em aparelho de outra pessoa, toque em Bloquear ao terminar.</p>' +
       '<button class="sec" id="blq">Bloquear</button><button class="sec" id="trc">Trocar senha</button><button class="sec" id="bkp">Baixar backup</button><button class="sec" id="rst">Restaurar backup</button>' +
       '<input type="file" id="arq" accept="application/json,.json" hidden>';
     document.querySelector('main').after(r);
